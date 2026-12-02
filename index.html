@@ -103,6 +103,10 @@ textarea::placeholder,input::placeholder{color:var(--ink-3);opacity:.75}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:9px 15px;border:1px solid var(--line);border-radius:99px;font-size:14px;color:var(--ink-2);background:var(--paper);transition:all .25s var(--ease)}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.follow label{display:flex;gap:8px}
+.follow .arrow{font:400 18px/1.4 var(--latin);color:var(--accent);flex:0 0 auto}
+.card-sm{padding:14px 16px 8px;border-radius:16px}
+.card-sm textarea{min-height:96px;font-size:16px}
 .tip{display:flex;gap:10px;margin-top:18px;font-size:13px;line-height:1.75;color:var(--ink-3)}
 .tip::before{content:"";flex:0 0 3px;border-radius:3px;background:var(--accent);opacity:.5}
 
@@ -195,26 +199,31 @@ var QS = [
    ph:"比如：周一到周四都在赶图，周五……",
    extra:"season"},
   {id:"warm", stage:0, optional:true, title:"闭上眼，把过去七天回放一遍。有没有一两个瞬间，现在想起来心里还会一暖？",
-   guide:"可能很小：一顿饭、一句话、一个画面。说说当时在哪、和谁、你看见了什么。",
+   guide:"可能很小：一顿饭、一句话、一个画面。说说当时在哪、和谁、你看见了什么、那一刻是什么感觉。",
    ph:"那是周三晚上……"},
   {id:"wonder", stage:1, title:"抛开有没有用、能不能变现，有什么东西或小瞬间，会让你纯粹地好奇，甚至被它定住？",
    guide:"可以是一种材料、一束光、一个问题、一段旋律。讲讲你第一次被它勾住的时候。",
    ph:"我会盯着看很久的是……"},
   {id:"flow", stage:1, title:"什么时候，你会完全投入、忘了时间？",
-   guide:"做完之后，你是更有精神，还是更空？刷手机的那种沉浸不算；打游戏可以算，由你自己判断玩完后的感觉。",
-   ph:"上一次一抬头发现几个小时过去了，是在……"},
+   guide:"刷手机的那种沉浸不算；打游戏可以算。说说最近一次是在做什么、在哪里。",
+   ph:"上一次一抬头发现几个小时过去了，是在……",
+   pick:{key:"flowAfter", label:"做完以后，你通常是", opts:["更有精神","更空","说不清"]},
+   follow:{label:"这件事里，你最享受的是哪个瞬间？", ph:"最过瘾的是……"}},
   {id:"thisIsMe", stage:2, title:"有没有哪件小事，做完以后你真切地觉得「这就是我」？或者，它实实在在帮到了某一个具体的人？",
    guide:"说一件具体的事，越小越好。",
    ph:"有一次……"},
   {id:"otherLife", stage:2, title:"如果能同时活好几种人生，你最想体验的另一种活法是什么？",
-   guide:"这个念头是从哪来的？什么时候开始有的？",
-   ph:"如果可以，我想去……"},
+   guide:"不用管现不现实，想到哪个写哪个，可以不止一个。",
+   ph:"如果可以，我想去……",
+   follow:{label:"这个念头是从哪来的？什么时候开始有的？", ph:"大概是……"}},
   {id:"question", stage:3, title:"未来一到三年，你最想活明白的一个问题是什么？",
-   guide:"先想到的如果是「该不该换工作」这类问题，没关系，先写下来。再往下想一层：这件事背后真正在考验的，是你想成为什么样的人？",
-   ph:"我一直在想……"},
+   guide:"先想到的如果是「该不该换工作」这类具体问题，没关系，先写下来。",
+   ph:"我一直在想……",
+   follow:{label:"再往下想一层：这件事背后真正在考验的，是你想成为什么样的人？", ph:"其实我在意的是……"}},
   {id:"people", stage:3, title:"身边有谁可以聊这些？或者，你想把谁拉进这段旅程？",
    guide:"可以是朋友、伴侣、家人、同事。也可以诚实地说：好像还没有。",
-   ph:"能聊这些的人……"},
+   ph:"能聊这些的人……",
+   follow:{label:"和他们在一起，更多是一起玩、一起做事，还是能让彼此变得更好？", ph:"和他更多是……"}},
   {id:"more", stage:3, optional:true, title:"还有什么想补充的吗？",
    guide:"刚才没说完的、突然想起来的，都可以写在这里。",
    ph:"还想说……"}
@@ -286,14 +295,24 @@ function render(){
       '<p class="q-tag"><b>'+String(st.qi+1).padStart(2,"0")+'</b>'+STAGES[q.stage].name+(q.optional?'<span class="opt">可跳过</span>':'')+'</p>'+
       '<h2 id="t">'+esc(q.title)+'</h2>'+
       '<p class="guide">'+esc(q.guide)+'</p>'+
-      '<div class="card"><textarea id="ta" data-id="'+q.id+'" placeholder="'+esc(q.ph)+'" aria-labelledby="t">'+esc(v)+'</textarea>'+
+      '<div class="card"><textarea id="ta" class="ta" data-min="168" data-id="'+q.id+'" placeholder="'+esc(q.ph)+'" aria-labelledby="t">'+esc(v)+'</textarea>'+
       '<div class="card-foot"><span>说得越具体越好：在哪、和谁、那一刻什么感觉</span><span class="n" id="n">'+v.length+'</span></div></div>';
     if(q.extra==="season"){
       var sv=state.a.season||"", av=state.a.age||"", chips="";
-      AGES.forEach(function(a){ chips+='<button type="button" class="chip" aria-pressed="'+(av===a)+'" data-age="'+a+'">'+a+'</button>'; });
+      AGES.forEach(function(a){ chips+='<button type="button" class="chip" aria-pressed="'+(av===a)+'" data-key="age" data-val="'+a+'">'+a+'</button>'; });
       html+='<div class="sub"><label for="season">用一个词，形容你现在所处的人生季节</label>'+
         '<input class="line-input" id="season" maxlength="12" autocomplete="off" placeholder="狂奔、蓄力、换季、收获……" value="'+esc(sv)+'"></div>'+
         '<div class="sub"><label>你的年龄段</label><div class="chips" role="group" aria-label="年龄段">'+chips+'</div></div>';
+    }
+    if(q.pick){
+      var pv=state.a[q.pick.key]||"", pc="";
+      q.pick.opts.forEach(function(o){ pc+='<button type="button" class="chip" aria-pressed="'+(pv===o)+'" data-key="'+q.pick.key+'" data-val="'+o+'">'+o+'</button>'; });
+      html+='<div class="sub"><label>'+esc(q.pick.label)+'</label><div class="chips" role="group" aria-label="'+esc(q.pick.label)+'">'+pc+'</div></div>';
+    }
+    if(q.follow){
+      var fv=state.a[q.id+"_f"]||"";
+      html+='<div class="sub follow"><label for="fu"><span class="arrow" aria-hidden="true">↳</span>'+esc(q.follow.label)+'</label>'+
+        '<div class="card card-sm"><textarea id="fu" class="ta" data-min="96" data-id="'+q.id+'_f" placeholder="'+esc(q.follow.ph)+'">'+esc(fv)+'</textarea></div></div>';
     }
     html+='<p class="tip">打字累的话，用输入法的语音输入，说完再稍微改改就行。</p></section>';
     nextText.textContent = st.qi===QS.length-1 ? "写完了" : "下一题";
@@ -305,6 +324,8 @@ function render(){
       var a=(state.a[q.id]||"").trim();
       rv+='<h3><b>'+String(i+1).padStart(2,"0")+'</b>'+esc(q.title)+'</h3><p class="'+(a?"":"empty")+'">'+(a?esc(a):"（没写）")+'</p>';
       if(q.extra==="season") rv+='<h3><b>·</b>人生季节 · 年龄段</h3><p>'+esc(state.a.season||"（没写）")+' · '+esc(state.a.age||"（没选）")+'</p>';
+      if(q.pick) rv+='<h3><b>·</b>'+esc(q.pick.label)+'</h3><p>'+esc(state.a[q.pick.key]||"（没选）")+'</p>';
+      if(q.follow){ var f=(state.a[q.id+"_f"]||"").trim(); rv+='<h3><b>↳</b>'+esc(q.follow.label)+'</h3><p class="'+(f?"":"empty")+'">'+(f?esc(f):"（没写）")+'</p>'; }
     });
     html='<section class="screen on" aria-labelledby="t">'+
       '<div class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'+
@@ -314,7 +335,7 @@ function render(){
       '<ol class="steps">'+
         '<li><span>点下面的<b>「复制给 AI」</b>，你的回答和写作要求会一起复制好。</span></li>'+
         '<li><span>打开 <b>ChatGPT</b>（建议 GPT-6.2，思考强度 Extra High），或者直接发给 <b>Cindy</b>，粘贴发送。</span></li>'+
-        '<li><span>它可能先追问你一两个细节，答完就会写出一份五六千字的手册。<b>自己从头读一遍</b>，别再让 AI 总结。</span></li>'+
+        '<li><span>它会先一题一题追问你几个细节（最多 5 个），答完再写出一份五六千字的手册。<b>自己从头读一遍</b>，别再让 AI 总结。</span></li>'+
       '</ol>'+
       '<div class="actions">'+
         '<button class="btn btn-main" type="button" id="copy">复制给 AI</button>'+
@@ -333,26 +354,25 @@ function render(){
   window.scrollTo(0,0);
 }
 
-function autosize(ta){ ta.style.height="auto"; ta.style.height=Math.max(168,ta.scrollHeight)+"px"; }
+function autosize(ta){ ta.style.height="auto"; ta.style.height=Math.max(+ta.dataset.min||96,ta.scrollHeight)+"px"; }
 
 function bind(st){
-  var ta=document.getElementById("ta");
-  if(ta){
+  main.querySelectorAll("textarea.ta").forEach(function(ta){
     autosize(ta);
     ta.addEventListener("input",function(){
       state.a[ta.dataset.id]=ta.value; autosize(ta);
-      document.getElementById("n").textContent=ta.value.length;
+      if(ta.id==="ta") document.getElementById("n").textContent=ta.value.length;
       var n=answered(); barFill.style.width=(n/9*100)+"%"; count.textContent=n+" / 9"; save();
     });
     ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); go(1); } });
-  }
+  });
   var season=document.getElementById("season");
   if(season) season.addEventListener("input",function(){ state.a.season=season.value; save(); });
   main.querySelectorAll(".chip").forEach(function(c){
     c.addEventListener("click",function(){
       var on=c.getAttribute("aria-pressed")!=="true";
-      main.querySelectorAll(".chip").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
-      c.setAttribute("aria-pressed",String(on)); state.a.age= on?c.dataset.age:""; save();
+      c.parentNode.querySelectorAll(".chip").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      c.setAttribute("aria-pressed",String(on)); state.a[c.dataset.key]= on?c.dataset.val:""; save();
     });
   });
   var copy=document.getElementById("copy");
@@ -400,22 +420,32 @@ function copyText(t){
 
 function buildPrompt(){
   var A=state.a, L=[];
-  L.push("请你担任一位熟悉 Bill Burnett 和 Dave Evans《How to Live a Meaningful Life》方法的人生意义设计师。下面是我在一份问卷里的回答。");
+  L.push("请你担任一位人生意义设计师，熟悉 Bill Burnett 和 Dave Evans《How to Live a Meaningful Life》（斯坦福《人生设计课》两位作者的续作）的方法。下面是我在一份问卷里的回答。");
   L.push("");
-  L.push("先通读。如果有一两处缺了关键细节、会明显影响结果，最多追问我 3 个问题，我回答后再写；细节足够就直接写。");
+  L.push("【请用到的几个核心观点】");
+  L.push("- 意义不只是成就，而是一次重要相遇里真切的触动。它最小的单位是“时刻”，分两种：提前精心安排的，和生活送来、当下接住的。");
+  L.push("- 人同时活在两个世界：事务世界问“接下来做什么”，看重结果；心流世界问“此刻正在发生什么”，看重体验。错过意义，常常是因为注意力被事务世界占满了。不用逃离，学会切换就好。");
+  L.push("- 意义最常来自四个地方：惊奇（好奇加上神秘）、连贯一致（我是谁、做什么、相信什么三者对得上）、心流（全然投入当下，小事也算）、一起变好的关系（为了一起变得更好而相处，不只是一起玩或一起办事）。");
+  L.push("- 设计意义时刻，可以借五种思维方式：惊奇、在场、全然接纳、全情投入又淡然处之、创造你的世界。");
+  L.push("- 没人能活成所有想过的自己，但人人都能充分地活着。意义不靠往生活里塞更多，而是从已有的生活里收获更多。");
   L.push("");
-  L.push("然后写一份 5000–7000 字的《个人意义设计手册》。不要复述我说过的话，写我自己没看到的东西：这些经历背后的模式、意义藏在哪里、我忽略了什么。概念用一句大白话带出，多用小标题、加粗、表格和短段落。内容包括：");
-  L.push("1. 你在这里：用第二人称写一段有画面感的文字，写出我此刻的状态，以及我还没说出口的那层感受。");
-  L.push("2. 你早就拥有的意义：从我讲过的事里挑出我没当回事、却真正有意义的时刻，说明它们分别来自哪种意义来源（惊奇、连贯一致、心流、一起变好的关系）。");
-  L.push("3. 被你忽略的部分：反复出现的模式、说的和做的之间的落差、还没被唤醒的意义来源、困住我的思维误区（用“旧视角 → 新视角”来写），以及我最容易在哪个场景错过意义。");
-  L.push("4. 你的人生罗盘：读出我的工作观、人生观和 3–5 个价值观，每个配一句“它在你生活里长什么样”，并说明这是你读出来的、欢迎我修改；指出它们互相成全和打架的地方；再结合我想过的另一种人生，指出一两件可以放下的执念，以及那种活法里此刻就能带进生活的碎片。");
-  L.push("5. 设计更多意义时刻：一到两个这个月就能完成的、精心安排的时刻（时间、地点、和谁、怎么开始）；再挑一到三个适合我的日常小练习，写清在什么场景用、怎么做。提醒我这些是可以随时调整的原型，不是打卡任务。");
-  L.push("6. 带着问题生活：把表层问题交还给日常事务，给我一到两个值得带着生活几个月的焦点问题，说明它会怎样塑造我正在成为的人。");
-  L.push("7. 陪你一起变好的人：看看我身边的关系，哪些是一起玩的、一起做事的、能一起变好的；点出我可能没意识到、其实已经存在的那段关系；挑一到两个人，给一个不刻意的开始。");
-  L.push("8. 你的人生季节：结合我的年龄和处境，点出这个阶段最值得留意的事。");
-  L.push("9. 结尾：克制、真诚、有余韵，轻轻呼应我回答里的一个具体细节。");
+  L.push("【先追问，再写】");
+  L.push("先通读，默默记下这些地方，留到手册里再点破：我一笔带过、却明显带着温度的小事；反复出现的模式；嘴上说的和实际在做的之间的落差；我从没提过的那个意义来源。");
+  L.push("问卷没法像对话那样顺着线索追问，所以动笔前，请挑出最值得深挖、但细节太少的地方追问我：一次只问一个，问具体的（在哪、和谁、看见了什么、那一刻什么感觉），每次先用一两句简短、走心的话回应我的回答，再问下一个，最多问 5 个，挖完就回到主线。追问时不替我总结意义，也不讲解概念。年龄段我没填的话，顺带问一句；选了“不想说”就不问。我提到需要背景的具体作品、人物或领域时，能联网就先核实，不熟悉就请我补充。细节已经足够的话，可以少问或不问。");
   L.push("");
-  L.push("这不是心理咨询，也不要写成职业建议或效率方案。如果从回答里看出我正处在明显的低谷，先关心我，再决定要不要继续写。");
+  L.push("【然后写手册】");
+  L.push("问完后写一份 5000–7000 字的《个人意义设计手册》。不要复述我说过的话，我知道发生了什么；写我自己没看到的东西：这些经历背后的模式、意义藏在哪里、我忽略了什么。概念用一句大白话带出，多用小标题、加粗、表格和短段落。内容包括：");
+  L.push("1. 你在这里：用第二人称写一段有画面感的文字，写出我此刻的状态，以及我自己可能还没说出口的那层感受。");
+  L.push("2. 你早就拥有的意义：从我讲过的事里挑出我没当回事、却真正有意义的时刻，说明为什么，以及它们分别来自哪个意义来源。这一部分要让我第一次真正看见：意义一直都在我的生活里。");
+  L.push("3. 被你忽略的部分：反复出现的模式、说的和做的之间的落差、还在沉睡的意义来源、困住我的思维误区（用“旧视角 → 新视角”来松绑），以及我最容易在哪个场景错过意义。常见的思维误区有：把影响力当成唯一的意义、想实现全部潜能、苦等一个唯一的使命或热爱、以为做得更多才更有意义、把练习做成 KPI。");
+  L.push("4. 你的人生罗盘：读出我的工作观、人生观和 3–5 个罗盘价值观，每个配一句“它在你生活里长什么样”，并说明这是你读出来的、欢迎我修改；指出它们互相成全和打架的地方；再结合我想过的另一种人生，指出一两件可以放下的执念，以及那种活法里此刻就能带进生活的碎片。");
+  L.push("5. 设计更多意义时刻：一到两个这个月就能完成的、精心安排的时刻，写清时间、地点、和谁、怎么开始；再从下面这些原书练习里挑一到三个最适合我的，结合我的生活改编，写清在什么场景用、怎么做：把“不得不”换成“有机会”、切换世界开关、戴上惊奇眼镜、魔法树、嗅觉漫步、只做这一件事、第七日品味、瞬间品味、连贯一致觉察日志。提醒我这些是可以随时调整的原型，不是打卡任务。");
+  L.push("6. 带着问题生活：把表层问题交还给事务世界，给我一到两个值得带着生活几个月的焦点问题，说明带着它生活，会怎样塑造我正在成为的人。");
+  L.push("7. 陪你一起变好的人：看看我身边的关系，哪些是一起玩的、一起做事的、能让彼此变得更好的；点出我可能没意识到、其实已经存在的那段关系。再挑一到两个人，给一个不刻意的开始：不用组局，也不用仪式感，可以是和老朋友散一次步、和伴侣睡前聊十分钟；聊的不是近况和吐槽，而是最近哪个时刻让自己觉得活着真好、心里那个问题有没有新想法。保持大致的规律，让这段关系慢慢从“聊天”变成“一起成长”。");
+  L.push("8. 你的人生季节：结合我的年龄和处境，点出这个阶段最值得留意的事。大致是：18–28 岁重在养好奇、立罗盘；人生上半场重在别被紧迫感吞没；人生下半场重在接纳、放下，从角色走向内在。");
+  L.push("9. 结尾：克制、真诚、有余韵，轻轻呼应我回答里的一个具体细节，提醒我意义是一个时刻一个时刻设计出来的，没有终点，也从不太迟。");
+  L.push("");
+  L.push("这不是心理咨询，也不要滑向职业建议或效率方案。如果从回答里看出我正处在明显的低谷，先放下流程关心我，必要时建议我找专业的人聊聊。");
   L.push("");
   L.push("—— 我的回答 ——");
   var last=-1;
@@ -427,6 +457,8 @@ function buildPrompt(){
       L.push("   人生季节（一个词）："+((A.season||"").trim()||"（没写）"));
       L.push("   年龄段："+(A.age||"（没选）"));
     }
+    if(q.pick) L.push("   "+q.pick.label+"："+(A[q.pick.key]||"（没选）"));
+    if(q.follow) L.push("   追问 · "+q.follow.label+"\n   "+(((A[q.id+"_f"]||"").trim())||"（没写）").replace(/\n/g,"\n   "));
   });
   return L.join("\n");
 }
