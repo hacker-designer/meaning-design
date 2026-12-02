@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EEE5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow">
+<title>意义设计 · 九个问题</title>
+<style>
+:root{
+  --bg:#F3EEE5; --paper:#FBF8F2; --ink:#23201B; --ink-2:#5E574D; --ink-3:#9A9184;
+  --line:#E2D9CB; --accent:#A65A35; --accent-soft:rgba(166,90,53,.10); --sage:rgba(110,132,104,.10);
+  --shadow:0 1px 2px rgba(35,32,27,.04),0 12px 32px -12px rgba(35,32,27,.18);
+  --serif:"Noto Serif SC","Source Han Serif SC","Source Han Serif CN","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --latin:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --r:20px; --ease:cubic-bezier(.22,.61,.36,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#15130F;--paper:#1D1A16;--ink:#EFE8DC;--ink-2:#BDB3A4;--ink-3:#80776A;--line:#34302A;
+    --accent:#D99A6C;--accent-soft:rgba(217,154,108,.10);--sage:rgba(150,170,140,.07);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 40px -16px rgba(0,0,0,.6)}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.75;letter-spacing:.01em;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1100px 620px at 92% -12%,var(--accent-soft),transparent 62%),
+    radial-gradient(900px 560px at -12% 112%,var(--sage),transparent 62%);
+  background-attachment:fixed;
+}
+::selection{background:var(--accent);color:var(--paper)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* 顶部进度 */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;padding:calc(env(safe-area-inset-top) + 14px) 22px 10px;
+  display:flex;align-items:center;gap:14px;background:linear-gradient(var(--bg) 55%,transparent);
+  transition:opacity .4s var(--ease)}
+.top.hide{opacity:0;pointer-events:none}
+.bar{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s var(--ease)}
+.count{font:500 12px/1 var(--latin);color:var(--ink-3);letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 64px) 26px calc(env(safe-area-inset-bottom) + 120px);min-height:100dvh;display:flex}
+.screen{width:100%;display:none;flex-direction:column;justify-content:center;animation:in .55s var(--ease) both}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}.mark circle{animation:none!important}}
+
+/* 封面 */
+.mark{width:132px;height:132px;margin:0 0 36px -6px;color:var(--accent)}
+.mark circle{fill:none;stroke:currentColor;transform-origin:66px 66px}
+.mark .r1{stroke-width:.8;opacity:.22;animation:breathe 7s var(--ease) infinite}
+.mark .r2{stroke-width:.8;opacity:.38;animation:breathe 7s var(--ease) .6s infinite}
+.mark .r3{stroke-width:1;opacity:.6}
+.mark .dot{fill:currentColor;stroke:none}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.eyebrow{font:500 12px/1.4 var(--sans);letter-spacing:.32em;color:var(--accent);margin-bottom:18px}
+h1{font:600 40px/1.22 var(--serif);letter-spacing:.04em;margin-bottom:20px}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font:400 16px/1.95 var(--sans);color:var(--ink-2);margin-bottom:30px;max-width:26em;letter-spacing:.02em}
+.meta{display:flex;gap:0;margin-bottom:34px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.meta div{flex:1;padding:14px 0;text-align:center}
+.meta div+div{border-left:1px solid var(--line)}
+.meta b{display:block;font:500 22px/1.2 var(--latin);color:var(--ink);font-variant-numeric:lining-nums}
+.meta span{font-size:12px;color:var(--ink-3);letter-spacing:.12em}
+.note{font-size:13px;line-height:1.8;color:var(--ink-3);margin-top:22px}
+.note svg{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
+.credit{font-size:12px;line-height:1.8;color:var(--ink-3);margin-top:28px;padding-top:16px;border-top:1px dashed var(--line)}
+
+/* 阶段页 */
+.stage-no{font:italic 400 96px/1 var(--latin);color:var(--accent);opacity:.9;margin-bottom:10px;letter-spacing:-.02em}
+.stage-label{font:500 12px/1.4 var(--sans);letter-spacing:.32em;color:var(--ink-3);margin-bottom:16px}
+.stage-title{font:600 34px/1.3 var(--serif);letter-spacing:.06em;margin-bottom:16px}
+.stage-desc{font:400 16px/1.95 var(--sans);color:var(--ink-2);letter-spacing:.02em}
+.dots{display:flex;gap:8px;margin-top:40px}
+.dots i{width:28px;height:2px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+
+/* 题目 */
+.q-tag{display:flex;align-items:center;gap:10px;font:500 12px/1 var(--sans);letter-spacing:.22em;color:var(--ink-3);margin-bottom:22px}
+.q-tag b{font:italic 500 15px/1 var(--latin);letter-spacing:.04em;color:var(--accent)}
+.q-tag .opt{margin-left:auto;font-size:11px;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);border-radius:99px;color:var(--ink-3)}
+h2{font:600 25px/1.55 var(--serif);letter-spacing:.03em;margin-bottom:14px;text-wrap:pretty}
+.guide{font-size:15px;line-height:1.85;color:var(--ink-2);margin-bottom:26px;text-wrap:pretty}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 18px 12px;transition:border-color .3s}
+.card:focus-within{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+textarea{width:100%;min-height:168px;resize:none;border:0;outline:0;background:transparent;color:var(--ink);
+  font:400 17px/1.85 var(--sans);letter-spacing:.01em;overflow:hidden}
+textarea::placeholder,input::placeholder{color:var(--ink-3);opacity:.75}
+.line-input::placeholder{font:400 17px/1.5 var(--sans);letter-spacing:.04em}
+.card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.card-foot .n{font-family:var(--latin);font-variant-numeric:tabular-nums}
+.sub{margin-top:26px}
+.sub label{display:block;font:600 16px/1.6 var(--serif);margin-bottom:10px;letter-spacing:.02em}
+.line-input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 2px 10px;
+  font:400 20px/1.5 var(--serif);color:var(--ink);outline:0;letter-spacing:.06em;transition:border-color .3s;border-radius:0}
+.line-input:focus{border-bottom-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 15px;border:1px solid var(--line);border-radius:99px;font-size:14px;color:var(--ink-2);background:var(--paper);transition:all .25s var(--ease)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tip{display:flex;gap:10px;margin-top:18px;font-size:13px;line-height:1.75;color:var(--ink-3)}
+.tip::before{content:"";flex:0 0 3px;border-radius:3px;background:var(--accent);opacity:.5}
+
+/* 底部导航 */
+.nav{position:fixed;inset:auto 0 0 0;z-index:20;padding:14px 22px calc(env(safe-area-inset-bottom) + 16px);
+  background:linear-gradient(transparent,var(--bg) 38%);}
+.nav-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.btn{height:52px;padding:0 26px;border-radius:99px;font-size:16px;letter-spacing:.08em;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s var(--ease),background .3s,opacity .3s}
+.btn:active{transform:scale(.97)}
+.btn-main{flex:1;background:var(--ink);color:var(--paper)}
+.btn-main svg{width:16px;height:16px}
+.btn-ghost{color:var(--ink-2);padding:0 14px}
+.btn-ghost[disabled]{display:none}
+.btn-line{border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.kbd{display:none;font-size:12px;color:var(--ink-3);margin-left:auto}
+@media (hover:hover) and (pointer:fine){.kbd{display:block}}
+
+/* 完成页 */
+.done-mark{width:56px;height:56px;border-radius:50%;border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent);margin-bottom:26px}
+.done-mark svg{width:22px;height:22px}
+.steps{list-style:none;counter-reset:s;margin:26px 0 8px;border-top:1px solid var(--line)}
+.steps li{counter-increment:s;display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.75;color:var(--ink-2)}
+.steps li::before{content:counter(s,decimal-leading-zero);font:italic 500 15px/1.75 var(--latin);color:var(--accent);flex:0 0 auto}
+.steps b{color:var(--ink);font-weight:600}
+.actions{display:grid;gap:10px;margin-top:22px}
+.actions .btn{width:100%}
+.review{margin-top:34px}
+.review summary{list-style:none;cursor:pointer;font:600 15px/1.6 var(--serif);display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.review summary::-webkit-details-marker{display:none}
+.review summary::after{content:"展开";font:400 12px/1 var(--sans);color:var(--ink-3);letter-spacing:.1em}
+.review[open] summary::after{content:"收起"}
+.ans{padding:4px 0 14px}
+.ans h3{font:500 12px/1.7 var(--sans);letter-spacing:.08em;color:var(--ink-3);margin:18px 0 6px}
+.ans h3 b{font:italic 500 13px/1 var(--latin);color:var(--accent);margin-right:6px}
+.ans p{font-size:14px;line-height:1.8;color:var(--ink-2);white-space:pre-wrap}
+.ans p.empty{color:var(--ink-3);font-style:italic}
+.reset{margin-top:26px;font-size:13px;color:var(--ink-3);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,10px);opacity:0;z-index:30;
+  background:var(--ink);color:var(--paper);font-size:14px;letter-spacing:.06em;padding:11px 20px;border-radius:99px;pointer-events:none;transition:all .35s var(--ease);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:720px){
+  main{padding-top:96px}
+  h1{font-size:46px}
+  h2{font-size:28px}
+}
+@media (max-width:360px){
+  main{padding-left:20px;padding-right:20px}
+  h1{font-size:34px}
+  h2{font-size:22px}
+  .stage-no{font-size:80px}
+}
+</style>
+</head>
+<body>
+
+<div class="top hide" id="top" aria-hidden="true">
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="count" id="count">0 / 9</div>
+</div>
+
+<main id="main"></main>
+
+<div class="nav" id="nav">
+  <div class="nav-in">
+    <button class="btn btn-ghost" id="prev" type="button">上一步</button>
+    <button class="btn btn-main" id="next" type="button"><span id="nextText">开始</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "meaning-design-v1";
+
+var STAGES = [
+  {no:"01", name:"你在这里", desc:"先看看现在的日子。不用想得多深，像跟老朋友聊天一样。"},
+  {no:"02", name:"惊奇与心流", desc:"什么会让你好奇，什么会让你忘了时间。"},
+  {no:"03", name:"你的罗盘", desc:"哪些时刻，让你觉得「这就是我」。"},
+  {no:"04", name:"带着问题生活", desc:"接下来几年，你最想活明白的是什么。"}
+];
+
+var QS = [
+  {id:"week", stage:0, title:"最近这一周，你大概是怎么过的？",
+   guide:"哪天忙、哪天松，做了什么，和谁在一起。随便聊，不用整理。",
+   ph:"比如：周一到周四都在赶图，周五……",
+   extra:"season"},
+  {id:"warm", stage:0, optional:true, title:"闭上眼，把过去七天回放一遍。有没有一两个瞬间，现在想起来心里还会一暖？",
+   guide:"可能很小：一顿饭、一句话、一个画面。说说当时在哪、和谁、你看见了什么。",
+   ph:"那是周三晚上……"},
+  {id:"wonder", stage:1, title:"抛开有没有用、能不能变现，有什么东西或小瞬间，会让你纯粹地好奇，甚至被它定住？",
+   guide:"可以是一种材料、一束光、一个问题、一段旋律。讲讲你第一次被它勾住的时候。",
+   ph:"我会盯着看很久的是……"},
+  {id:"flow", stage:1, title:"什么时候，你会完全投入、忘了时间？",
+   guide:"做完之后，你是更有精神，还是更空？刷手机的那种沉浸不算；打游戏可以算，由你自己判断玩完后的感觉。",
+   ph:"上一次一抬头发现几个小时过去了，是在……"},
+  {id:"thisIsMe", stage:2, title:"有没有哪件小事，做完以后你真切地觉得「这就是我」？或者，它实实在在帮到了某一个具体的人？",
+   guide:"说一件具体的事，越小越好。",
+   ph:"有一次……"},
+  {id:"otherLife", stage:2, title:"如果能同时活好几种人生，你最想体验的另一种活法是什么？",
+   guide:"这个念头是从哪来的？什么时候开始有的？",
+   ph:"如果可以，我想去……"},
+  {id:"question", stage:3, title:"未来一到三年，你最想活明白的一个问题是什么？",
+   guide:"先想到的如果是「该不该换工作」这类问题，没关系，先写下来。再往下想一层：这件事背后真正在考验的，是你想成为什么样的人？",
+   ph:"我一直在想……"},
+  {id:"people", stage:3, title:"身边有谁可以聊这些？或者，你想把谁拉进这段旅程？",
+   guide:"可以是朋友、伴侣、家人、同事。也可以诚实地说：好像还没有。",
+   ph:"能聊这些的人……"},
+  {id:"more", stage:3, optional:true, title:"还有什么想补充的吗？",
+   guide:"刚才没说完的、突然想起来的，都可以写在这里。",
+   ph:"还想说……"}
+];
+
+var AGES = ["18–28 岁","29–35 岁","36–45 岁","46–55 岁","56 岁以上","不想说"];
+
+/* 步骤序列：封面 → 阶段页 → 题目 … → 完成页 */
+var STEPS = [{type:"cover"}];
+QS.forEach(function(q,i){
+  if(i===0 || QS[i-1].stage!==q.stage) STEPS.push({type:"stage", stage:q.stage});
+  STEPS.push({type:"q", qi:i});
+});
+STEPS.push({type:"done"});
+
+var state = load();
+function load(){
+  try{ var s=JSON.parse(localStorage.getItem(KEY)||"{}"); s.a=s.a||{}; s.step=s.step||0; return s; }
+  catch(e){ return {a:{},step:0}; }
+}
+var saveTimer;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(function(){
+  try{ state.t=Date.now(); localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} },250); }
+
+var main=document.getElementById("main"), top=document.getElementById("top"),
+    barFill=document.getElementById("barFill"), count=document.getElementById("count"),
+    prev=document.getElementById("prev"), next=document.getElementById("next"),
+    nextText=document.getElementById("nextText"), nav=document.getElementById("nav"),
+    toastEl=document.getElementById("toast");
+
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function answered(){ return QS.filter(function(q){ return (state.a[q.id]||"").trim(); }).length; }
+function hasAny(){ return Object.keys(state.a).some(function(k){ return String(state.a[k]||"").trim(); }); }
+
+var ICON_LOCK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>';
+
+function render(){
+  var st=STEPS[state.step], html="";
+  if(st.type==="cover"){
+    var resume = hasAny() && state.maxStep>0;
+    html='<section class="screen on" aria-labelledby="t">'+
+      '<svg class="mark" viewBox="0 0 132 132" aria-hidden="true"><circle class="r1" cx="66" cy="66" r="62"/><circle class="r2" cx="66" cy="66" r="44"/><circle class="r3" cx="66" cy="66" r="26"/><circle class="dot" cx="66" cy="66" r="4"/></svg>'+
+      '<p class="eyebrow">意 义 设 计</p>'+
+      '<h1 id="t">意义早就藏在<br>你正在过的<em>日子</em>里</h1>'+
+      '<p class="lede">九个问题，陪你回看最近的生活。写完以后，交给 AI 生成一份只属于你的《个人意义设计手册》。</p>'+
+      '<div class="meta"><div><b>4</b><span>个阶段</span></div><div><b>9</b><span>个问题</span></div><div><b>25</b><span>分钟左右</span></div></div>'+
+      (resume?'<p class="note">上次写到第 '+answered()+' 题，点下面的按钮接着写。</p>':'')+
+      '<p class="note">'+ICON_LOCK+'回答只保存在这台设备的浏览器里，不会上传到任何地方。写一半关掉，下次打开还在。</p>'+
+      '<p class="credit">方法来自 Bill Burnett、Dave Evans《How to Live a Meaningful Life》（斯坦福《人生设计课》作者的续作）；题目思路参考数字生命卡兹克分享的提示词。这不是心理咨询。</p>'+
+      '</section>';
+    nextText.textContent = resume ? "继续" : "开始";
+    prev.disabled=true;
+  }
+  else if(st.type==="stage"){
+    var S=STAGES[st.stage], dots="";
+    for(var i=0;i<4;i++) dots+='<i class="'+(i<=st.stage?"on":"")+'"></i>';
+    html='<section class="screen on" aria-labelledby="t">'+
+      '<p class="stage-no" aria-hidden="true">'+S.no+'</p>'+
+      '<p class="stage-label">第 '+"一二三四"[st.stage]+' 阶 段</p>'+
+      '<h1 class="stage-title" id="t">'+S.name+'</h1>'+
+      '<p class="stage-desc">'+S.desc+'</p>'+
+      '<div class="dots" aria-hidden="true">'+dots+'</div></section>';
+    nextText.textContent="进入";
+    prev.disabled=false;
+  }
+  else if(st.type==="q"){
+    var q=QS[st.qi], v=state.a[q.id]||"";
+    html='<section class="screen on" aria-labelledby="t">'+
+      '<p class="q-tag"><b>'+String(st.qi+1).padStart(2,"0")+'</b>'+STAGES[q.stage].name+(q.optional?'<span class="opt">可跳过</span>':'')+'</p>'+
+      '<h2 id="t">'+esc(q.title)+'</h2>'+
+      '<p class="guide">'+esc(q.guide)+'</p>'+
+      '<div class="card"><textarea id="ta" data-id="'+q.id+'" placeholder="'+esc(q.ph)+'" aria-labelledby="t">'+esc(v)+'</textarea>'+
+      '<div class="card-foot"><span>说得越具体越好：在哪、和谁、那一刻什么感觉</span><span class="n" id="n">'+v.length+'</span></div></div>';
+    if(q.extra==="season"){
+      var sv=state.a.season||"", av=state.a.age||"", chips="";
+      AGES.forEach(function(a){ chips+='<button type="button" class="chip" aria-pressed="'+(av===a)+'" data-age="'+a+'">'+a+'</button>'; });
+      html+='<div class="sub"><label for="season">用一个词，形容你现在所处的人生季节</label>'+
+        '<input class="line-input" id="season" maxlength="12" autocomplete="off" placeholder="狂奔、蓄力、换季、收获……" value="'+esc(sv)+'"></div>'+
+        '<div class="sub"><label>你的年龄段</label><div class="chips" role="group" aria-label="年龄段">'+chips+'</div></div>';
+    }
+    html+='<p class="tip">打字累的话，用输入法的语音输入，说完再稍微改改就行。</p></section>';
+    nextText.textContent = st.qi===QS.length-1 ? "写完了" : "下一题";
+    prev.disabled=false;
+  }
+  else if(st.type==="done"){
+    var rv="";
+    QS.forEach(function(q,i){
+      var a=(state.a[q.id]||"").trim();
+      rv+='<h3><b>'+String(i+1).padStart(2,"0")+'</b>'+esc(q.title)+'</h3><p class="'+(a?"":"empty")+'">'+(a?esc(a):"（没写）")+'</p>';
+      if(q.extra==="season") rv+='<h3><b>·</b>人生季节 · 年龄段</h3><p>'+esc(state.a.season||"（没写）")+' · '+esc(state.a.age||"（没选）")+'</p>';
+    });
+    html='<section class="screen on" aria-labelledby="t">'+
+      '<div class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'+
+      '<p class="eyebrow">写 完 了</p>'+
+      '<h1 class="stage-title" id="t">最后一步，<span style="white-space:nowrap">交给 AI</span></h1>'+
+      '<p class="stage-desc">你答了 '+answered()+' / 9 题。最后一步大约需要 3 分钟。</p>'+
+      '<ol class="steps">'+
+        '<li><span>点下面的<b>「复制给 AI」</b>，你的回答和写作要求会一起复制好。</span></li>'+
+        '<li><span>打开 <b>ChatGPT</b>（建议 GPT-6.2，思考强度 Extra High），或者直接发给 <b>Cindy</b>，粘贴发送。</span></li>'+
+        '<li><span>它可能先追问你一两个细节，答完就会写出一份五六千字的手册。<b>自己从头读一遍</b>，别再让 AI 总结。</span></li>'+
+      '</ol>'+
+      '<div class="actions">'+
+        '<button class="btn btn-main" type="button" id="copy">复制给 AI</button>'+
+        '<button class="btn btn-line" type="button" id="dl">下载成文本</button>'+
+      '</div>'+
+      '<details class="review"><summary>看看我的回答</summary><div class="ans">'+rv+'</div></details>'+
+      '<button class="reset" type="button" id="reset">清空所有回答，重新开始</button>'+
+      '</section>';
+    prev.disabled=false;
+  }
+  main.innerHTML=html;
+  next.style.display = st.type==="done" ? "none" : "";
+  top.classList.toggle("hide", st.type==="cover");
+  var n=answered(); barFill.style.width=(n/9*100)+"%"; count.textContent=n+" / 9";
+  bind(st);
+  window.scrollTo(0,0);
+}
+
+function autosize(ta){ ta.style.height="auto"; ta.style.height=Math.max(168,ta.scrollHeight)+"px"; }
+
+function bind(st){
+  var ta=document.getElementById("ta");
+  if(ta){
+    autosize(ta);
+    ta.addEventListener("input",function(){
+      state.a[ta.dataset.id]=ta.value; autosize(ta);
+      document.getElementById("n").textContent=ta.value.length;
+      var n=answered(); barFill.style.width=(n/9*100)+"%"; count.textContent=n+" / 9"; save();
+    });
+    ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); go(1); } });
+  }
+  var season=document.getElementById("season");
+  if(season) season.addEventListener("input",function(){ state.a.season=season.value; save(); });
+  main.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click",function(){
+      var on=c.getAttribute("aria-pressed")!=="true";
+      main.querySelectorAll(".chip").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      c.setAttribute("aria-pressed",String(on)); state.a.age= on?c.dataset.age:""; save();
+    });
+  });
+  var copy=document.getElementById("copy");
+  if(copy) copy.addEventListener("click",function(){ copyText(buildPrompt()); });
+  var dl=document.getElementById("dl");
+  if(dl) dl.addEventListener("click",function(){
+    var d=new Date(), name="我的意义设计问卷-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".txt";
+    var url=URL.createObjectURL(new Blob([buildPrompt()],{type:"text/plain;charset=utf-8"}));
+    var a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },1000); toast("已下载");
+  });
+  var reset=document.getElementById("reset");
+  if(reset) reset.addEventListener("click",function(){
+    if(!confirm("确定清空所有回答吗？清空后无法恢复。")) return;
+    state={a:{},step:0,maxStep:0}; try{localStorage.removeItem(KEY);}catch(e){} render();
+  });
+}
+
+function go(d){
+  var s=state.step+d; if(s<0||s>=STEPS.length) return;
+  state.step=s; state.maxStep=Math.max(state.maxStep||0,s); save(); render();
+  if(STEPS[s].type==="q" && window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+    var ta=document.getElementById("ta"); if(ta) ta.focus({preventScroll:true});
+  }
+}
+next.addEventListener("click",function(){
+  if(STEPS[state.step].type==="cover" && hasAny() && state.maxStep>0){ state.step=Math.min(state.maxStep,STEPS.length-1); save(); render(); return; }
+  go(1);
+});
+prev.addEventListener("click",function(){ go(-1); });
+
+function toast(t){ toastEl.textContent=t; toastEl.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){ toastEl.classList.remove("on"); },2200); }
+
+function copyText(t){
+  function fallback(){
+    var x=document.createElement("textarea"); x.value=t; x.setAttribute("readonly",""); x.style.position="fixed"; x.style.opacity="0";
+    document.body.appendChild(x); x.select(); x.setSelectionRange(0,t.length);
+    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){} x.remove();
+    toast(ok?"已复制，去粘贴给 AI 吧":"复制失败，请用「下载成文本」");
+  }
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(t).then(function(){ toast("已复制，去粘贴给 AI 吧"); }, fallback);
+  } else fallback();
+}
+
+function buildPrompt(){
+  var A=state.a, L=[];
+  L.push("请你担任一位熟悉 Bill Burnett 和 Dave Evans《How to Live a Meaningful Life》方法的人生意义设计师。下面是我在一份问卷里的回答。");
+  L.push("");
+  L.push("先通读。如果有一两处缺了关键细节、会明显影响结果，最多追问我 3 个问题，我回答后再写；细节足够就直接写。");
+  L.push("");
+  L.push("然后写一份 5000–7000 字的《个人意义设计手册》。不要复述我说过的话，写我自己没看到的东西：这些经历背后的模式、意义藏在哪里、我忽略了什么。概念用一句大白话带出，多用小标题、加粗、表格和短段落。内容包括：");
+  L.push("1. 你在这里：用第二人称写一段有画面感的文字，写出我此刻的状态，以及我还没说出口的那层感受。");
+  L.push("2. 你早就拥有的意义：从我讲过的事里挑出我没当回事、却真正有意义的时刻，说明它们分别来自哪种意义来源（惊奇、连贯一致、心流、一起变好的关系）。");
+  L.push("3. 被你忽略的部分：反复出现的模式、说的和做的之间的落差、还没被唤醒的意义来源、困住我的思维误区（用“旧视角 → 新视角”来写），以及我最容易在哪个场景错过意义。");
+  L.push("4. 你的人生罗盘：读出我的工作观、人生观和 3–5 个价值观，每个配一句“它在你生活里长什么样”，并说明这是你读出来的、欢迎我修改；指出它们互相成全和打架的地方；再结合我想过的另一种人生，指出一两件可以放下的执念，以及那种活法里此刻就能带进生活的碎片。");
+  L.push("5. 设计更多意义时刻：一到两个这个月就能完成的、精心安排的时刻（时间、地点、和谁、怎么开始）；再挑一到三个适合我的日常小练习，写清在什么场景用、怎么做。提醒我这些是可以随时调整的原型，不是打卡任务。");
+  L.push("6. 带着问题生活：把表层问题交还给日常事务，给我一到两个值得带着生活几个月的焦点问题，说明它会怎样塑造我正在成为的人。");
+  L.push("7. 陪你一起变好的人：看看我身边的关系，哪些是一起玩的、一起做事的、能一起变好的；点出我可能没意识到、其实已经存在的那段关系；挑一到两个人，给一个不刻意的开始。");
+  L.push("8. 你的人生季节：结合我的年龄和处境，点出这个阶段最值得留意的事。");
+  L.push("9. 结尾：克制、真诚、有余韵，轻轻呼应我回答里的一个具体细节。");
+  L.push("");
+  L.push("这不是心理咨询，也不要写成职业建议或效率方案。如果从回答里看出我正处在明显的低谷，先关心我，再决定要不要继续写。");
+  L.push("");
+  L.push("—— 我的回答 ——");
+  var last=-1;
+  QS.forEach(function(q,i){
+    if(q.stage!==last){ L.push(""); L.push("【第"+"一二三四"[q.stage]+"阶段 · "+STAGES[q.stage].name+"】"); last=q.stage; }
+    L.push((i+1)+". "+q.title);
+    L.push("   "+(((A[q.id]||"").trim())||"（没写）").replace(/\n/g,"\n   "));
+    if(q.extra==="season"){
+      L.push("   人生季节（一个词）："+((A.season||"").trim()||"（没写）"));
+      L.push("   年龄段："+(A.age||"（没选）"));
+    }
+  });
+  return L.join("\n");
+}
+
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT") return;
+  if(e.key==="ArrowRight") go(1); if(e.key==="ArrowLeft") go(-1);
+});
+
+if(state.step>=STEPS.length) state.step=0;
+render();
+})();
+</script>
+</body>
+</html>
